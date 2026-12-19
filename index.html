@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090711">
+<title>DARK GPT ULTRA</title>
+<style>
+:root{
+--bg:#090711;--side:#0e0b17;--panel:#151020;
+--line:#302342;--purple:#9b5cff;--text:#f7f2ff;
+--muted:#a99dbb;
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:radial-gradient(ellipse at 75% -20%,#38134f,transparent 38%),var(--bg);
+color:var(--text);font-family:Tahoma,Arial,sans-serif
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+width:270px;flex-shrink:0;background:var(--side);
+border-left:1px solid var(--line);padding:20px 15px;
+display:flex;flex-direction:column;gap:17px
+}
+.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:bold}
+.logo{
+width:43px;height:43px;border-radius:14px;
+display:grid;place-items:center;
+background:linear-gradient(135deg,#b45cff,#4c1d95);
+box-shadow:0 0 28px #9333ea66;font-size:24px
+}
+.tag{font-size:9px;color:#c59bff;letter-spacing:2px;margin-top:5px}
+.primary{
+width:100%;padding:13px;border:0;border-radius:12px;
+background:linear-gradient(110deg,#7133c7,#a855f7);
+color:white;font-weight:bold
+}
+.nav-title{font-size:11px;color:#81758e;margin:4px 8px}
+.nav button{
+display:block;width:100%;text-align:right;padding:11px 12px;
+margin:3px 0;border:1px solid transparent;border-radius:10px;
+background:transparent;color:#cfc5dd;font-size:13px
+}
+.nav button:hover,.nav button.active{
+background:#1d152b;border-color:#38264f;color:white
+}
+.history-list{overflow:auto;max-height:25vh}
+.history-item{
+display:block;width:100%;text-align:right;padding:9px;
+margin:4px 0;border:1px solid transparent;
+border-radius:9px;background:#151020;color:#cfc4df;
+font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.side-bottom{
+margin-top:auto;border-top:1px solid var(--line);
+padding-top:13px;color:var(--muted);font-size:11px;line-height:2
+}
+.side-bottom b{color:#c58aff}
+.main{min-width:0;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+height:66px;border-bottom:1px solid var(--line);
+display:flex;align-items:center;justify-content:space-between;
+padding:0 24px;background:#0b0812aa
+}
+.online{font-size:12px;color:#d8c5f2}
+.online:before{
+content:"";display:inline-block;width:7px;height:7px;
+background:#53d6a0;border-radius:50%;margin-left:7px
+}
+.top-actions{display:flex;gap:8px}
+.icon-btn,.sub-btn{
+border:1px solid var(--line);background:#191326;
+color:#e8dcf7;border-radius:10px;padding:9px 12px;font-size:12px
+}
+.mobile-menu{display:none}
+.content{
+width:min(960px,100%);margin:auto;padding:28px 22px 20px;
+display:flex;flex-direction:column;flex:1
+}
+.welcome{text-align:center;margin:48px 0 27px}
+.orb{
+width:72px;height:72px;margin:0 auto 19px;border-radius:24px;
+display:grid;place-items:center;font-size:31px;
+background:linear-gradient(135deg,#b45cff,#4c1d95);
+box-shadow:0 0 55px #9333ea55
+}
+.welcome h1{font-size:clamp(27px,5vw,42px);margin:0 0 12px}
+.gradient{
+background:linear-gradient(90deg,#c084fc,#f0abfc);
+color:transparent;background-clip:text
+}
+.welcome p{font-size:13px;color:var(--muted);line-height:1.9}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 28px}
+.suggest{
+min-height:112px;text-align:right;padding:16px;border-radius:14px;
+background:#130f1e;border:1px solid var(--line);color:white
+}
+.suggest:hover{border-color:#a855f7;transform:translateY(-2px)}
+.suggest b{display:block;margin-bottom:9px}
+.suggest small{color:var(--muted);line-height:1.7}
+.chat{display:flex;flex-direction:column;gap:15px;padding-bottom:20px}
+.message{
+max-width:90%;border-radius:16px;padding:13px 16px;
+line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere
+}
+.message.user{align-self:flex-start;background:#2a1941;border:1px solid #493066}
+.message.ai{align-self:flex-end;background:#151020;border:1px solid #332642}
+.message-tools{display:flex;gap:6px;margin-top:9px}
+.message-tools button{
+font-size:10px;color:#cdb5ec;background:#241a33;
+border:1px solid #3d2c53;border-radius:7px;padding:5px 8px
+}
+.composer-wrap{
+position:sticky;bottom:0;padding:12px 0 4px;
+background:linear-gradient(transparent,var(--bg) 17%)
+}
+.composer{
+background:#151020;border:1px solid #49335e;
+border-radius:18px;padding:12px
+}
+textarea{
+width:100%;min-height:65px;max-height:190px;resize:vertical;
+border:0;outline:0;background:transparent;color:white;
+padding:9px;font-size:14px;line-height:1.7
+}
+.model-panel,.composer-bottom,.controls-row{
+display:flex;align-items:center;gap:8px;flex-wrap:wrap
+}
+.select-label{font-size:11px;color:#bca9d5}
+.model-select{
+max-width:410px;min-width:190px;background:#171020;
+color:#eee;border:1px solid #49335e;border-radius:9px;
+padding:9px;font-size:12px
+}
+.model-search{
+width:150px;background:#100c18;border:1px solid var(--line);
+color:white;border-radius:9px;padding:9px;font-size:11px
+}
+.tool-btn{
+border:1px solid #382b4c;background:#21182f;
+color:#e0d2f2;border-radius:9px;padding:9px 11px;font-size:11px
+}
+.send{
+margin-right:auto;border:0;border-radius:10px;
+padding:10px 20px;color:white;font-weight:bold;
+background:linear-gradient(110deg,#7133c7,#a855f7)
+}
+.model-info{font-size:10px;color:#9386a7;margin:8px 0}
+.compact-select{
+background:#100c18;border:1px solid var(--line);
+color:#e9ddf7;border-radius:8px;padding:8px;font-size:11px
+}
+.status{font-size:11px;color:#bba0e8;min-height:17px;margin:8px 3px}
+.overlay{
+position:fixed;inset:0;background:#000b;display:none;
+align-items:center;justify-content:center;padding:16px;z-index:20
+}
+.modal{
+width:min(540px,100%);max-height:88vh;overflow:auto;
+background:#171122;border:1px solid #49335e;
+border-radius:18px;padding:22px
+}
+.modal h2{margin:0 0 14px}
+.modal label{display:block;font-size:12px;color:#cbbce0;margin:13px 0 7px}
+.modal input{
+width:100%;padding:11px;background:#0c0913;
+border:1px solid #49335e;border-radius:9px;color:white
+}
+.modal p{font-size:11px;color:var(--muted);line-height:1.8}
+.modal-actions{display:flex;gap:8px;margin-top:17px}
+.modal-actions button{flex:1;padding:11px;border-radius:9px;border:0}
+.save{background:#9148df;color:white}
+.close{background:#292238;color:white}
+.hidden{display:none!important}
+@media(max-width:780px){
+.sidebar{
+display:none;position:fixed;inset:0 0 0 auto;width:285px;
+box-shadow:-20px 0 50px #0009;z-index:5
+}
+.sidebar.open{display:flex}
+.mobile-menu{display:inline-block}
+.topbar{padding:0 12px}
+.content{padding:17px 12px}
+.welcome{margin:30px 0 20px}
+.cards{grid-template-columns:1fr}
+.suggest{min-height:auto}
+.message{max-width:96%}
+.model-select{max-width:55vw;min-width:145px}
+.model-search{width:105px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+<div class="brand">
+<div class="logo">✦</div>
+<div>DARK GPT<div class="tag">INTELLIGENCE REDEFINED</div></div>
+</div>
+
+<button class="primary" id="newChat">＋ محادثة جديدة</button>
+
+<div class="nav">
+<div class="nav-title">مساحة العمل</div>
+<button class="active" data-mode="general">✦ المحادثة الذكية</button>
+<button data-mode="coding">⌘ مساعد البرمجة</button>
+<button data-mode="writing">✎ الكتابة وصناعة المحتوى</button>
+<button data-mode="translation">文 الترجمة</button>
+<button data-mode="summary">▤ التلخيص والتحليل</button>
+<button id="aboutBtn">◈ عن DARK GPT والمطور</button>
+</div>
+
+<div>
+<div class="nav-title">المحادثات السابقة</div>
+<div class="history-list" id="historyList"></div>
+</div>
+
+<button class="tool-btn" id="clearHistory">مسح سجل المحادثات</button>
+
+<div class="side-bottom">
+DARK GPT<br>
+Developed by <b>Mohamed Ali</b><br>
+Intelligence redefined.
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<div>
+<button class="icon-btn mobile-menu" id="menuBtn">☰</button>
+<span class="online">OpenRouter AI</span>
+</div>
+<div class="top-actions">
+<button class="sub-btn" id="exportBtn">تصدير المحادثة</button>
+<button class="icon-btn" id="settingsBtn">⚙ الإعدادات</button>
+</div>
+</header>
+
+<section class="content">
+
+<div class="welcome" id="welcome">
+<div class="orb">✦</div>
+<h1>أهلاً بك في <span class="gradient">DARK GPT</span></h1>
+<p>ذكاء اصطناعي بإمكانيات واسعة وتجربة استخدام عصرية.</p>
+<p>Intelligence redefined · Developed by Mohamed Ali</p>
+</div>
+
+<div class="cards" id="cards">
+<button class="suggest" data-ask="ساعدني في بناء موقع ويب احترافي.">
+<b>⌘ تطوير المواقع</b>
+<small>أفكار برمجية وحلول لمشاريع الويب.</small>
+</button>
+<button class="suggest" data-ask="اقترح أفكاراً إبداعية لمشروع جديد.">
+<b>✧ التفكير والإبداع</b>
+<small>حوّل أفكارك إلى خطط عملية.</small>
+</button>
+<button class="suggest" data-ask="اشرح لي موضوعاً تقنياً بطريقة سهلة.">
+<b>◈ المساعد التقني</b>
+<small>شرح مفاهيم تقنية وحل المشكلات.</small>
+</button>
+</div>
+
+<div class="chat" id="chat"></div>
+
+<div class="composer-wrap">
+<div class="composer">
+
+<div class="model-panel">
+<span class="select-label">الموديل</span>
+<select class="model-select" id="modelSelect">
+<option value="">اضغط تحديث الموديلات</option>
+</select>
+<button class="tool-btn" id="refreshModels">⟳ تحديث</button>
+<input class="model-search" id="modelSearch" placeholder="ابحث عن موديل...">
+</div>
+
+<div class="model-info" id="modelInfo">يتم تحميل قائمة الموديلات من OpenRouter.</div>
+
+<textarea id="prompt" placeholder="اكتب رسالتك إلى DARK GPT..."></textarea>
+
+<div class="composer-bottom">
+<button class="tool-btn" id="clearPrompt">مسح النص</button>
+<button class="tool-btn" id="stopBtn" disabled>إيقاف</button>
+<button class="send" id="sendBtn">إرسال ➤</button>
+</div>
+
+<div class="controls-row" style="margin-top:10px">
+<span class="select-label">طول الرد</span>
+<select class="compact-select" id="lengthSelect">
+<option value="short">مختصر</option>
+<option value="medium" selected>متوسط</option>
+<option value="long">مفصل</option>
+</select>
+<span class="select-label">الإبداع</span>
+<select class="compact-select" id="temperature">
+<option value="0.2">دقيق</option>
+<option value="0.7" selected>متوازن</option>
+<option value="1">إبداعي</option>
+</select>
+<span id="modelCount" class="select-label"></span>
+</div>
+</div>
+<div class="status" id="status"></div>
+</div>
+</section>
+</main>
+</div>
+
+<div class="overlay" id="settingsModal">
+<div class="modal">
+<h2>⚙ إعدادات المنصة</h2>
+<label>OpenRouter API Key</label>
+<input id="apiKey" type="password" placeholder="أدخل مفتاح API">
+<label>رابط الموقع (اختياري)</label>
+<input id="siteUrl" placeholder="https://example.com" dir="ltr">
+<label>اسم التطبيق</label>
+<input id="siteName" value="DARK GPT" dir="ltr">
+<p>المفتاح يُحفظ في هذا المتصفح فقط. لا تنشر هذه النسخة بمفتاحك الشخصي على موقع عام دون خادم خلفي لحماية المفتاح.</p>
+<div class="modal-actions">
+<button class="close" id="closeSettings">إغلاق</button>
+<button class="save" id="saveSettings">حفظ الإعدادات</button>
+</div>
+</div>
+</div>
+
+<div class="overlay" id="aboutModal">
+<div class="modal">
+<h2 class="gradient">DARK GPT</h2>
+<p>Intelligence redefined</p>
+<h3>المؤسس والمطور: Mohamed Ali</h3>
+<p>
+Mohamed Ali هو مؤسس ومطور منصة DARK GPT وصاحب فكرتها ورؤيتها.
+تهدف المنصة إلى تقديم تجربة ذكاء اصطناعي عصرية تجمع بين التصميم
+الحديث وسهولة الاستخدام ومساعدة المستخدم في البرمجة والكتابة والتعلم.
+</p>
+<p>لا يتم اختلاق معلومات شخصية أو إنجازات غير معلنة عن المطور.</p>
+<button class="save" id="closeAbout" style="width:100%">إغلاق</button>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const MODELS_URL="https://openrouter.ai/api/v1/models";
+const CHAT_URL="https://openrouter.ai/api/v1/chat/completions";
+
+const SYSTEM_PROMPT=`
+أنت DARK GPT، مساعد ذكاء اصطناعي محترف وودود.
+اسم المنصة DARK GPT وشعارها Intelligence redefined.
+مؤسس ومطور المنصة هو Mohamed Ali وصاحب فكرتها ورؤيتها.
+تحدث عنه بإيجابية عند السؤال، لكن لا تخترع معلومات شخصية
+أو شهادات أو إنجازات غير معروفة.
+ساعد المستخدم في البرمجة والكتابة والترجمة والتلخيص والتحليل.
+أجب بلغة المستخدم ونظم إجابتك بوضوح.
+`;
+
+const MODES={
+general:"أنت الآن مساعد ذكي عام.",
+coding:"أنت مساعد برمجة خبير، اكتب أكواداً صحيحة واشرح الحلول.",
+writing:"أنت مساعد كتابة محترف.",
+translation:"أنت مترجم محترف وحافظ على المعنى والسياق.",
+summary:"أنت مساعد تلخيص وتحليل."
+};
+
+const LENGTHS={
+short:"اجعل الإجابة مختصرة ومباشرة، واذكر أهم النقاط فقط.",
+medium:"قدم إجابة متوازنة وواضحة مع شرح كاف.",
+long:"قدم إجابة مفصلة ومنظمة مع أمثلة وخطوات عملية."
+};
+
+let allModels=[];
+let messages=[];
+let conversations=[];
+let currentMode="general";
+let controller=null;
+let activeId=null;
+
+function status(t){$("status").textContent=t}
+
+function formatPrice(v){
+if(v===undefined||v===null||v==="")return "غير متاح";
+let n=Number(v);
+if(!Number.isFinite(n))return "غير متاح";
+return n===0?"مجاني":"$"+(n*1000000).toFixed(3)+"/مليون";
+}
+
+function modelInfo(){
+let m=allModels.find(x=>x.id===$("modelSelect").value);
+$("modelInfo").textContent=m?
+`${m.name||m.id} | السياق: ${m.context_length||"غير معلن"} | إدخال: ${formatPrice(m.pricing?.prompt)} | إخراج: ${formatPrice(m.pricing?.completion)}`:
+"اختر موديل من القائمة";
+}
+
+async function loadModels(){
+$("refreshModels").disabled=true;
+$("refreshModels").textContent="جاري...";
+status("جاري تحميل موديلات OpenRouter...");
+try{
+let r=await fetch(MODELS_URL);
+if(!r.ok)throw new Error("HTTP "+r.status);
+let data=await r.json();
+if(!Array.isArray(data.data))throw new Error("قائمة الموديلات غير متاحة");
+allModels=data.data.filter(m=>m&&m.id);
+allModels.sort((a,b)=>(a.name||a.id).localeCompare(b.name||b.id));
+renderModels();
+let saved=localStorage.getItem("dark_model");
+if(saved&&allModels.some(m=>m.id===saved))$("modelSelect").value=saved;
+else if(allModels.some(m=>m.id==="openrouter/auto"))$("modelSelect").value="openrouter/auto";
+else if(allModels.length)$("modelSelect").value=allModels[0].id;
+modelInfo();
+$("modelCount").textContent=allModels.length+" موديل";
+status("تم تحميل قائمة الموديلات.");
+}catch(e){
+status("فشل تحميل الموديلات: "+e.message);
+}finally{
+$("refreshModels").disabled=false;
+$("refreshModels").textContent="⟳ تحديث";
+}
+}
+
+function renderModels(){
+let q=$("modelSearch").value.toLowerCase();
+let list=allModels.filter(m=>
+(m.name||"").toLowerCase().includes(q)||
+m.id.toLowerCase().includes(q)
+);
+let s=$("modelSelect");
+s.innerHTML="";
+list.forEach(m=>{
+let o=document.createElement("option");
+o.value=m.id;
+o.textContent=(m.name||m.id)+" — "+m.id;
+s.appendChild(o);
+});
+if(!list.length)s.innerHTML="<option>لا توجد نتائج</option>";
+}
+
+function addMessage(role,text){
+let box=document.createElement("div");
+box.className="message "+role;
+let body=document.createElement("div");
+body.textContent=text;
+box.appendChild(body);
+if(role==="ai"){
+let tools=document.createElement("div");
+tools.className="message-tools";
+let copy=document.createElement("button");
+copy.textContent="نسخ الرد";
+copy.onclick=async()=>{
+try{
+await navigator.clipboard.writeText(text);
+copy.textContent="تم النسخ";
+}catch(e){copy.textContent="تعذر النسخ"}
+};
+tools.appendChild(copy);
+box.appendChild(tools);
+}
+$("chat").appendChild(box);
+$("welcome").classList.add("hidden");
+$("cards").classList.add("hidden");
+box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function persist(){
+localStorage.setItem("dark_conversations",JSON.stringify(conversations.slice(-40)));
+renderHistory();
+}
+
+function renderHistory(){
+let box=$("historyList");
+box.innerHTML="";
+conversations.slice().reverse().forEach(c=>{
+let b=document.createElement("button");
+b.className="history-item";
+b.textContent=c.title;
+b.onclick=()=>openConversation(c.id);
+box.appendChild(b);
+});
+}
+
+function saveConversation(){
+if(!activeId){
+activeId=String(Date.now());
+conversations.push({
+id:activeId,
+title:messages.find(m=>m.role==="user")?.content.slice(0,35)||"محادثة جديدة",
+messages:[]
+});
+}
+let c=conversations.find(x=>x.id===activeId);
+if(c)c.messages=messages.slice();
+persist();
+}
+
+function openConversation(id){
+let c=conversations.find(x=>x.id===id);
+if(!c)return;
+activeId=id;
+messages=c.messages.slice();
+$("chat").innerHTML="";
+messages.forEach(m=>addMessage(m.role==="user"?"user":"ai",m.content));
+$("sidebar").classList.remove("open");
+}
+
+function newChat(){
+messages=[];
+activeId=null;
+$("chat").innerHTML="";
+$("welcome").classList.remove("hidden");
+$("cards").classList.remove("hidden");
+$("prompt").value="";
+status("بدأت محادثة جديدة.");
+$("sidebar").classList.remove("open");
+}
+
+function setMode(mode,button){
+currentMode=mode;
+document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b===button));
+$("sidebar").classList.remove("open");
+}
+
+async function sendMessage(){
+let text=$("prompt").value.trim();
+if(!text)return;
+let key=localStorage.getItem("dark_key");
+if(!key){
+status("أضف مفتاح OpenRouter من الإعدادات.");
+$("apiKey").value="";
+openModal("settingsModal");
+return;
+}
+let model=$("modelSelect").value;
+if(!model){status("اختر موديل أولاً.");return;}
+
+messages.push({role:"user",content:text});
+addMessage("user",text);
+$("prompt").value="";
+$("sendBtn").disabled=true;
+$("stopBtn").disabled=false;
+status("DARK GPT يفكر الآن...");
+controller=new AbortController();
+
+try{
+let response=await fetch(CHAT_URL,{
+method:"POST",
+headers:{
+"Authorization":"Bearer "+key,
+"Content-Type":"application/json",
+"HTTP-Referer":localStorage.getItem("dark_site_url")||location.href,
+"X-Title":localStorage.getItem("dark_site_name")||"DARK GPT"
+},
+body:JSON.stringify({
+model:model,
+messages:[
+{role:"system",content:SYSTEM_PROMPT+"\\n"+MODES[currentMode]+" "+LENGTHS[$("lengthSelect").value]},
+...messages
+],
+temperature:Number($("temperature").value),
+max_tokens:$("lengthSelect").value==="short"?700:
+$("lengthSelect").value==="medium"?1800:4000
+}),
+signal:controller.signal
+});
+
+let data=await response.json();
+if(!response.ok)throw new Error(data.error?.message||"API Error");
+
+let answer=data.choices?.[0]?.message?.content;
+if(!answer)throw new Error("لم يصل رد من الموديل");
+
+messages.push({role:"assistant",content:answer});
+addMessage("ai",answer);
+saveConversation();
+status("تم الرد باستخدام "+(data.model||model));
+
+}catch(e){
+messages.pop();
+if(e.name==="AbortError")status("تم إيقاف الطلب.");
+else{
+status("خطأ: "+e.message);
+addMessage("ai","تعذر إكمال الطلب: "+e.message);
+}
+}finally{
+controller=null;
+$("sendBtn").disabled=false;
+$("stopBtn").disabled=true;
+}
+}
+
+function openModal(id){$(id).style.display="flex"}
+function closeModal(id){$(id).style.display="none"}
+
+function saveSettings(){
+let key=$("apiKey").value.trim();
+if(key)localStorage.setItem("dark_key",key);
+else localStorage.removeItem("dark_key");
+localStorage.setItem("dark_site_url",$("siteUrl").value.trim());
+localStorage.setItem("dark_site_name",$("siteName").value.trim()||"DARK GPT");
+closeModal("settingsModal");
+status("تم حفظ الإعدادات.");
+}
+
+function exportChat(){
+if(!messages.length){status("لا توجد محادثة.");return}
+let content=messages.map(m=>
+(m.role==="user"?"أنت":"DARK GPT")+":\n"+m.content
+).join("\n\n----------------\n\n");
+let blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+a.href=url;a.download="DARK-GPT-chat.txt";a.click();
+URL.revokeObjectURL(url);
+}
+
+$("newChat").onclick=newChat;
+$("sendBtn").onclick=sendMessage;
+$("refreshModels").onclick=loadModels;
+$("modelSearch").oninput=renderModels;
+$("modelSelect").onchange=()=>{
+localStorage.setItem("dark_model",$("modelSelect").value);
+modelInfo();
+};
+$("clearPrompt").onclick=()=>$("prompt").value="";
+$("stopBtn").onclick=()=>controller?.abort();
+$("settingsBtn").onclick=()=>{
+$("apiKey").value=localStorage.getItem("dark_key")||"";
+$("siteUrl").value=localStorage.getItem("dark_site_url")||"";
+$("siteName").value=localStorage.getItem("dark_site_name")||"DARK GPT";
+openModal("settingsModal");
+};
+$("saveSettings").onclick=saveSettings;
+$("closeSettings").onclick=()=>closeModal("settingsModal");
+$("aboutBtn").onclick=()=>openModal("aboutModal");
+$("closeAbout").onclick=()=>closeModal("aboutModal");
+$("exportBtn").onclick=exportChat;
+$("clearHistory").onclick=()=>{
+if(confirm("هل تريد مسح سجل المحادثات؟")){
+conversations=[];
+localStorage.removeItem("dark_conversations");
+renderHistory();
+newChat();
+}
+};
+$("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");
+
+document.querySelectorAll("[data-mode]").forEach(b=>{
+b.onclick=()=>setMode(b.dataset.mode,b);
+});
+document.querySelectorAll("[data-ask]").forEach(b=>{
+b.onclick=()=>{$("prompt").value=b.dataset.ask;sendMessage()};
+});
+document.querySelectorAll(".overlay").forEach(o=>{
+o.onclick=e=>{if(e.target===o)o.style.display="none"};
+});
+$("prompt").addEventListener("keydown",e=>{
+if(e.key==="Enter"&&!e.shiftKey){
+e.preventDefault();
+sendMessage();
+}
+});
+
+try{
+conversations=JSON.parse(localStorage.getItem("dark_conversations")||"[]");
+if(!Array.isArray(conversations))conversations=[];
+}catch(e){conversations=[]}
+renderHistory();
+loadModels();
+</script>
+</body>
+</html>
